@@ -10,6 +10,7 @@ import { isUUID } from 'class-validator';
 import { Repository } from 'typeorm';
 import { EmisionClient } from '../clients/emision.client';
 import { TercerosClient } from '../clients/terceros.client';
+import { ConsentimientoService } from '../consentimiento/consentimiento.service';
 import { CrearSuscripcionDto } from './dtos/crear-suscripcion.dto';
 import { Suscripcion } from './entities/suscripcion.entity';
 import { EstadoSuscripcion } from './enums/estado-suscripcion.enum';
@@ -38,6 +39,7 @@ export class SuscripcionesService {
     private readonly suscripcionRepository: Repository<Suscripcion>,
     private readonly tercerosClient: TercerosClient,
     private readonly emisionClient: EmisionClient,
+    private readonly consentimientoService: ConsentimientoService,
   ) {}
 
   async crear(
@@ -45,6 +47,7 @@ export class SuscripcionesService {
     socioId: string,
   ): Promise<RespuestaSuscripcion> {
     this.totalPeticiones++;
+    this.consentimientoService.verificarNoRevocado(dto.clienteId);
 
     const suma = parseFloat(dto.sumaAsegurada);
     const puntajeRiesgo = suma > 1_000_000 ? 80 : suma > 500_000 ? 50 : 20;
@@ -134,6 +137,7 @@ export class SuscripcionesService {
       totalPeticiones: this.totalPeticiones,
       exitosas: this.exitosas,
       ...this.emisionClient.obtenerMetricas(),
+      consentimiento: this.consentimientoService.obtenerMetricas(),
     };
   }
 }

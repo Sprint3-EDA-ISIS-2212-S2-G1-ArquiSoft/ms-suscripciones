@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConsentimientoModule } from './consentimiento/consentimiento.module';
 import { HealthModule } from './health/health.module';
 import { SuscripcionesModule } from './suscripciones/suscripciones.module';
 
@@ -34,6 +35,7 @@ import { SuscripcionesModule } from './suscripciones/suscripciones.module';
       }),
     }),
     HealthModule,
+    ConsentimientoModule,
     SuscripcionesModule,
   ],
 })
